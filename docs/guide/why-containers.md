@@ -18,17 +18,19 @@ machines disagree, until sorting out "works on my machine" becomes the course.
 The team uses the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) Docker image,
 which IIC-JKU maintains. The team's `workspace` repo wraps that image with:
 
-- launch scripts for noVNC (a Linux desktop in your browser) and, optionally, X11
+- a Dev Container configuration, which tells VS Code how to start the image and run inside it
 - a pinned SKY130 PDK (`pdk/volare.lock`)
 - shared shell helpers (`common/.designinit`)
 - a starter folder for each course, under `modules/`
 
-Apart from git, the only thing you install yourself is Docker. Everything else runs inside one
-container, and the `workspace` folder on your laptop appears inside that container at
-`/foss/designs`. noVNC shows the container's desktop in Chrome, Firefox or Edge, so you can open
-terminals, XSchem, Magic and the other tools without installing any EDA package on your own
-operating system.
-[The workbench desktop](../guide/launch-novnc.md) explains how that desktop starts.
+Besides git, you install Docker, VS Code and VS Code's Dev Containers extension yourself.
+Everything else runs inside one container, and the `workspace` folder on your laptop appears
+inside that container at `/foss/designs`. VS Code runs inside the container too, so its terminals
+are Linux shells there, and a tab in VS Code shows the container's Linux desktop, where XSchem,
+Magic and the other tools with windows open. You use all of it without installing any EDA package
+on your own operating system.
+[The workbench in VS Code](../guide/workbench.md) explains how VS Code starts the container and
+connects to it.
 
 ## What IC101 doesn't cover
 
@@ -37,4 +39,4 @@ operating system.
 - It doesn't give each course its own Docker image, because one workspace serves every
   tool-heavy course.
 
-Next: [What Docker needs](../guide/install-docker.md).
+Next: [What Docker and VS Code need](../guide/install-docker.md).

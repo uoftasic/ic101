@@ -1,24 +1,21 @@
 # Apple silicon Macs: Apple's container and the TigerVNC viewer
 
-This page is an optional alternative to Docker Desktop and the browser desktop, for students on
-an Apple silicon Mac. Instead of Docker Desktop you install Apple's own container runtime,
-[`container`](https://github.com/apple/container), and instead of a browser tab the workbench
-desktop opens in the TigerVNC viewer, a free app for your Mac. The workbench itself is the same:
-the same IIC-OSIC-TOOLS image, the same container name, `asic-edu-osic`, and your `workspace`
-folder at `/foss/designs`.
+This page is for students on an Apple silicon Mac who want to run the workbench with Apple's own
+container runtime, [`container`](https://github.com/apple/container), instead of Docker Desktop.
+VS Code's Dev Containers extension can't use Apple's runtime, so on this path you don't work in VS
+Code as the labs do. You work in the workbench desktop, which opens in the TigerVNC viewer, a free
+app for your Mac, much as [the browser desktop](browser-desktop.md) opens in a browser tab. The
+container is the same: the same IIC-OSIC-TOOLS image, the same container name as the browser
+desktop's, `asic-edu-osic`, and your `workspace` folder at `/foss/designs`.
 
-If you follow this page, it replaces [Lab 02](../labs/lab-02-install-docker-overview.md) and
-Parts 2 and 3 of [Lab 03](../labs/lab-03-launch-the-workbench-overview.md). The order is:
+The order is:
 
-1. Install Apple's container (this page), instead of Lab 02.
+1. Install Apple's container (this page).
 2. Install the TigerVNC viewer (this page).
-3. Clone the workspace (Lab 03 Part 1).
-4. Start the workbench and connect (this page), instead of Lab 03 Parts 2 and 3.
-5. Run the smoke test (Lab 03 Part 4), which is the same as in the lab.
-6. Restart the container (Lab 03 Part 5), using the commands under
-   [Stopping and restarting](#stopping-and-restarting) on this page.
-7. Edit a file from your Mac (Lab 03 Part 6), which is the same as in the lab.
-8. Finish with Lab 03's Finishing section.
+3. Clone the workspace
+   ([Lab 03 Part 1](../labs/lab-03-launch-the-workbench-overview.md#part-1-clone-the-workspace)).
+4. Start the workbench, connect and run the smoke test (this page).
+5. Stop and restart it (this page).
 
 ## Can your Mac use it?
 
@@ -42,7 +39,7 @@ TigerVNC.
   how to open a terminal on your Mac, which is where every command on this page runs until the
   desktop is up.
 - Have roughly 15 GB of free disk and a stable network connection.
-- Skip the Docker checks in Lab 03's "Before you start". They don't apply to this path.
+- You don't need Docker or VS Code for this path.
 
 ## Install Apple's container
 
@@ -79,7 +76,7 @@ workbench in the next section, so you can close it for now.
 
 ## Start the workbench and connect
 
-This replaces Lab 03 Parts 2 and 3. Clone the `workspace` repo first, as in
+Clone the `workspace` repo first, as in
 [Lab 03 Part 1](../labs/lab-03-launch-the-workbench-overview.md#part-1-clone-the-workspace), then
 come back here. The launch script, `start_vnc_apple.sh`, is in that repo's `scripts` folder. If
 `scripts/start_vnc_apple.sh` isn't there, your clone is older than the script, so run `git pull`
@@ -108,17 +105,22 @@ inside `workspace` to update it.
    `localhost::5901` as the VNC server and click **Connect**. The two colons matter: they tell
    TigerVNC that `5901` is a port number.
 
-You should see the same Linux desktop as in Lab 03 Part 3, with a column of icons down the left,
-including **Terminal**, **XSchem** and **Magic**.
+You should see a Linux desktop with a column of icons down the left, including **Terminal**,
+**XSchem** and **Magic**.
 
-Now go on with
-[Lab 03 Part 4](../labs/lab-03-launch-the-workbench-overview.md#part-4-run-the-smoke-test), and come
-back to [Stopping and restarting](#stopping-and-restarting) when you reach Part 5.
+To check the tools, open **Terminal** from the icons and run:
+
+```bash
+/foss/designs/scripts/smoke_test.sh
+```
+
+It ends with `=== All checks passed ===` when everything works. To paste the command instead of
+typing it, see [Copy and paste](#copy-and-paste) below.
 
 ## Copy and paste
 
 TigerVNC passes text between your Mac's clipboard and the desktop's clipboard, so you don't need
-the noVNC clipboard panel that Lab 03 Part 4 describes.
+the clipboard panel that the [browser desktop](browser-desktop.md#copy-and-paste) uses.
 
 - To paste a command from a course page into the desktop, copy it on your Mac, then click in a
   terminal on the desktop and press **Ctrl+Shift+V**, or click in gedit and press **Ctrl+V**. Use
@@ -132,11 +134,10 @@ the noVNC clipboard panel that Lab 03 Part 4 describes.
 
 Run these in a terminal on your Mac, not on the desktop.
 
-- In [Lab 03 Part 5](../labs/lab-03-launch-the-workbench-overview.md#part-5-restart-the-container),
-  use `container rm -f asic-edu-osic` in step 3 in place of `docker rm -f asic-edu-osic`, and
-  `./scripts/start_vnc_apple.sh` in step 4. TigerVNC loses its connection when the container is
-  removed. The script closes that window and opens a new one, so in step 5 enter the password in
-  the new TigerVNC window instead of reloading `http://localhost/`.
+- `container rm -f asic-edu-osic` stops and removes the container, and
+  `./scripts/start_vnc_apple.sh` starts a new one. TigerVNC loses its connection when the
+  container is removed. The script closes that window and opens a new one, where you enter the
+  password again.
 - When you're done for the day, `container stop asic-edu-osic` stops the container and gives its
   memory back to your Mac.
 - To start working again, run `./scripts/start_vnc_apple.sh`. As with `start_vnc.sh`, every run

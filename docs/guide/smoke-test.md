@@ -20,9 +20,10 @@ Inside the container, your `workspace` folder appears as `/foss/designs`. The fi
 `/foss/designs/common/.designinit` sets up the shell for the courses: it sets the environment
 variables the tools read, points the PDK paths at SKY130, and defines the `mod` command. It
 leaves your `PATH` alone, because the image's own setup already puts the tools on it in every
-terminal. Lab 03 has you load it with `. /foss/designs/common/.designinit` before you run
-the smoke test. The leading `.` tells the shell to run the file in your current shell rather
-than in a new one, so its settings stay in the terminal you're using.
+terminal. Every new terminal in the workbench, in VS Code or on the desktop, loads the file by
+itself and prints two lines that start with `ASIC-EDU:` when it does. To load it by hand, run
+`. /foss/designs/common/.designinit`. The leading `.` tells the shell to run the file in your
+current shell rather than in a new one, so its settings stay in the terminal you're using.
 
 ## The checks
 
@@ -33,11 +34,15 @@ than in a new one, so its settings stay in the terminal you're using.
 | `magic` | Layout |
 | `netgen` | LVS (netlist comparison) |
 | `yosys` | RTL synthesis |
+| `klayout` | Layout viewing and editing |
 | `sky130A` under `$PDK_ROOT` | The SKY130 PDK is present and is the one in use |
+| `--- KLayout ---` | KLayout loads the sky130A technology and the team's `klayout-magic-pcells` plugin, which adds a `sky130_magic` cell library and a Magic menu to KLayout, and the plugin's own self-check, `doctor`, passes |
 | `mod`, `add_module.sh`, `ic101_setup` | The course module helpers work: `mod` is defined, `add_module.sh` is present, and `mod` lists and enters this course's `ic101_setup` folder |
 
 When every check passes, you'll see a column of `OK` lines, along with an ngspice version line
-and a `--- module helpers ---` heading, and the last line is `=== All checks passed ===`.
+and the `--- KLayout ---` and `--- module helpers ---` headings, and the last line is
+`=== All checks passed ===`. The KLayout checks take several seconds, because they start KLayout
+and Magic.
 
 ## When the PDK check fails
 

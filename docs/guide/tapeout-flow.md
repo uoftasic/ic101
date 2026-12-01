@@ -38,7 +38,7 @@ install.
 |-------|------|
 | Docker + IIC-OSIC-TOOLS | One environment that holds all the tools above |
 | SKY130 PDK | The process design kit for the open SKY130 process |
-| noVNC | Lets you reach the workbench desktop from a browser |
+| VS Code with Dev Containers | Runs VS Code inside the workbench container, with the workbench desktop in a VS Code tab |
 | `workspace` `modules/` | Each course's files, mounted into the container |
 
 ## Pick a track
