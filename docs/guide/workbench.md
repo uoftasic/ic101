@@ -119,10 +119,4 @@ Both work while the tab's toolbar button reads **Clipboard: Auto**, as it does w
 In VS Code's editor, copy and paste work as in any other app. To paste into a VS Code terminal,
 press **Ctrl+Shift+V** (**Cmd+V** on a Mac).
 
-## Without VS Code
-
-`scripts/start_vnc.sh` in the workspace starts the same tools and desktop without VS Code, and you
-use the desktop in a browser tab. [The workbench in a browser](../reference/browser-desktop.md)
-describes it. The labs don't use it.
-
 Next: [What the smoke test checks](../guide/smoke-test.md).
