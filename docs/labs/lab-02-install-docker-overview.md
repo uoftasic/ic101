@@ -110,7 +110,7 @@ you open the workspace there, in Lab 03.
 
 You're done when `docker run --rm hello-world` prints `Hello from Docker!` on your own computer,
 VS Code lists **Dev Containers** under **Installed**, you have roughly 15 GB of free disk for an
-image several gigabytes in size, and, on a Mac, Docker Desktop has at least 4 GB of RAM.
+image that takes about 12 GB, and, on a Mac, Docker Desktop has at least 4 GB of RAM.
 
 ### Submit
 

@@ -51,13 +51,13 @@ container, and you don't install them on your laptop.
 **Pulling** an image means downloading it. The first time you open the workspace in its container
 in Lab 03, Docker pulls `hpretl/iic-osic-tools-devcontainer:<tag>`, where the tag is currently
 `2026.08`. The download is about 3.8 GB (3.6 GB on an Apple silicon Mac), and the image takes about
-12 GB on disk once it's unpacked, so use a stable network connection and expect it to take a few
-minutes. Later starts reuse the copy on your computer. The
+12 GB on disk once it's unpacked, so use a stable network connection and expect it to take
+several minutes or more. Later starts reuse the copy on your computer. The
 [IIC-OSIC-TOOLS releases](https://github.com/iic-jku/IIC-OSIC-TOOLS/releases) page lists the tags.
 
 ## The hello-world check
 
-The last step of Lab 02 is `docker run --rm hello-world`, which runs Docker's own test image.
+Part 2 of Lab 02 runs `docker run --rm hello-world`, which runs Docker's own test image.
 When Docker is working, that command prints a message starting with `Hello from Docker!`.
 
 Next: [Lab 02: Install Docker and VS Code](../labs/lab-02-install-docker-overview.md).

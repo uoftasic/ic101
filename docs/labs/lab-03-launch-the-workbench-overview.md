@@ -34,7 +34,7 @@ and then go back to that course.
 - Read [The workbench in VS Code](../guide/workbench.md) and
   [What the smoke test checks](../guide/smoke-test.md).
 - Have roughly 15 GB of free disk and a stable network connection, because the first time you open
-  the workbench, Docker downloads an image of about 4 GB.
+  the workbench, Docker downloads an image of about 4 GB, which takes about 12 GB on disk.
 
 Time: 30 minutes to 1 hour, most of it waiting for the first download.
 
@@ -51,8 +51,8 @@ Time: 30 minutes to 1 hour, most of it waiting for the first download.
 
    The first command creates a folder named `workspace` inside the folder your terminal is in,
    and puts the team's scripts and configuration in it. The second moves your terminal into
-   `workspace`. Remember which folder you ran this in (`pwd` prints it), because you'll open
-   `workspace` in VS Code in Part 2, and in every later course.
+   `workspace`. Remember where `workspace` is (now `pwd` prints its full path), because you'll
+   open it in VS Code in Part 2, and in every later course.
 
 You should see git print `Cloning into 'workspace'...` and finish without an error. If you get
 `git: command not found`, go back to [Lab 01](../labs/lab-01-terminal-and-git-overview.md). If git
@@ -158,7 +158,7 @@ Inside the container, your `workspace` folder is `/foss/designs`.
    ```
 
    The KLayout checks take several seconds. The indented `ngspice-47` line is the ngspice
-   version, and the plugin's version in parentheses may be newer than `v0.6.4`.
+   version, and the version of the KLayout plugin in parentheses may be newer than `v0.6.4`.
 
    If any line says `FAIL` or `WARN`, see
    [Smoke test: tool or helper not found](../reference/troubleshooting.md#smoke-test-tool-or-helper-not-found)

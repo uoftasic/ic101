@@ -81,16 +81,17 @@ about a second after you stop typing, so the tools on the desktop, the terminals
 checkers read your changes without you pressing Ctrl+S.
 
 Windows and Linux end lines of text differently, Windows with CRLF and Linux with LF, and a Linux
-shell script with Windows line endings fails. The workspace takes care of this, even on Windows: it
-tells git to check its files out with LF, VS Code in the container saves new files with LF, and
-each time the container starts, the start-up script converts the workspace's shell scripts and
-tool configuration files to LF if an editor on your laptop has saved them with CRLF.
+shell script with Windows line endings fails. The workspace takes care of this for you: it tells
+git to check its files out with LF, VS Code in the container saves new files with LF, and each
+time the container starts, the start-up script converts the workspace's shell scripts and tool
+configuration files to LF if an editor on your laptop has saved them with CRLF.
 
 On Windows, Docker Desktop runs containers in WSL2, a Linux system inside Windows, and it can
 mount a folder from your Windows drive. The labs have you clone `workspace` into your Windows user
 folder, which is all IC101 needs. VS Code's documentation adds that a project kept in WSL2's own
 file system runs faster in a container than one on the Windows drive; keeping it there needs a
-Linux distribution installed in WSL2 and VS Code's WSL extension.
+Linux distribution installed in WSL2 and VS Code's WSL extension. You don't need to move your
+clone for the courses.
 
 ## The EDA Desktop
 
@@ -115,6 +116,7 @@ The EDA Desktop tab passes text between your laptop's clipboard and the desktop'
   Selecting text on the desktop without copying it leaves your laptop's clipboard as it was.
 
 Both work while the tab's toolbar button reads **Clipboard: Auto**, as it does when the tab opens.
+Clicking the button switches it between **Clipboard: Auto** and **Clipboard: Manual**.
 
 In VS Code's editor, copy and paste work as in any other app. To paste into a VS Code terminal,
 press **Ctrl+Shift+V** (**Cmd+V** on a Mac).

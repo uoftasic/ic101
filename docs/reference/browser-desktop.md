@@ -7,7 +7,7 @@ aliases:
 
 The labs open the workbench in VS Code
 ([Lab 03](../labs/lab-03-launch-the-workbench-overview.md)). This page is for working without VS
-Code: a script in your `workspace` starts the same IIC-OSIC-TOOLS container, and **noVNC** shows
+Code: a script in your `workspace` starts an IIC-OSIC-TOOLS container, and **noVNC** shows
 the container's Linux desktop in your browser. You get the same tools, the same PDK and your
 `workspace` folder at `/foss/designs`, but no VS Code inside the container: you work in the
 desktop's terminal, its text editor and its tools, and in any editor on your laptop.
