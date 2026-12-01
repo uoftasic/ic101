@@ -1,17 +1,18 @@
 # Lab 03: Launch the workbench
 
-You'll clone the team's `workspace` repo, start the IIC-OSIC-TOOLS container, open its desktop in
-your browser, and run the smoke test. Then you'll restart the container, check which of your
-files survived, and edit one of them from your laptop while the desktop stays open. When the smoke
-test prints `=== All checks passed ===` after that restart, your setup is ready for every later
-course.
+You'll clone the team's `workspace` repo, open it in VS Code inside the IIC-OSIC-TOOLS container,
+open the container's Linux desktop in a VS Code tab, and run the smoke test. Then you'll close and
+rebuild the container to see which of your files survive, and read a file you edited in VS Code
+from a terminal on the desktop. When the smoke test prints `=== All checks passed ===` after the
+rebuild, your setup is ready for every later course.
 
 Other courses link here for their workbench setup, so if one of them sent you, do this whole lab
 and then go back to that course.
 
 ## Before you start
 
-- You need git and Docker on your laptop. In a terminal there, run:
+- You need git, Docker, and VS Code with its Dev Containers extension on your laptop. In a
+  terminal there, run:
 
   ```bash
   git --version
@@ -25,18 +26,22 @@ and then go back to that course.
   **Engine running** and try again. If it still fails, or you run Docker Engine on Linux without
   Docker Desktop, see
   [Troubleshooting](../reference/troubleshooting.md#docker-wont-start-or-hello-world-fails).
+- In VS Code's Extensions view (**Ctrl+Shift+X**, or **Cmd+Shift+X** on a Mac), **Dev Containers**
+  should be listed under **Installed**. If it isn't, do
+  [Lab 02, Part 3](../labs/lab-02-install-docker-overview.md#part-3-install-vs-code-and-dev-containers).
 - On a Mac, give Docker Desktop at least 4 GB of RAM under **Settings → Resources**
   ([Lab 02](../labs/lab-02-install-docker-overview.md), Part 1).
-- Read [The workbench desktop](../guide/launch-novnc.md) and
+- Read [The workbench in VS Code](../guide/workbench.md) and
   [What the smoke test checks](../guide/smoke-test.md).
-- Have roughly 15 GB of free disk and a stable network connection, because the first launch
-  downloads an image that is several GB in size.
+- Have roughly 15 GB of free disk and a stable network connection, because the first time you open
+  the workbench, Docker downloads an image of about 4 GB.
 
 Time: 30 minutes to 1 hour, most of it waiting for the first download.
 
 ## Part 1: Clone the workspace
 
-1. Open a terminal on your laptop.
+1. Open a terminal on your laptop. On Windows, use Windows Terminal or PowerShell, which start in
+   your user folder, `C:\Users\<your name>`; clone there.
 2. Run:
 
    ```bash
@@ -46,113 +51,87 @@ Time: 30 minutes to 1 hour, most of it waiting for the first download.
 
    The first command creates a folder named `workspace` inside the folder your terminal is in,
    and puts the team's scripts and configuration in it. The second moves your terminal into
-   `workspace`. Remember which folder you ran this in, because you'll run the laptop commands in
-   Parts 2 and 5 from inside `workspace`, and later courses start the workbench from it too.
+   `workspace`. Remember which folder you ran this in (`pwd` prints it), because you'll open
+   `workspace` in VS Code in Part 2, and in every later course.
 
 You should see git print `Cloning into 'workspace'...` and finish without an error. If you get
 `git: command not found`, go back to [Lab 01](../labs/lab-01-terminal-and-git-overview.md). If git
 says `fatal: destination path 'workspace' already exists`, you've already cloned it in this folder,
 so run `cd workspace` and use that clone.
 
-## Part 2: Start the container
+## Part 2: Open the workspace in its Dev Container
 
-1. From inside `workspace`, start the container.
+1. Start Docker Desktop, if it isn't running, and wait until it shows **Engine running**.
+2. Open VS Code, choose **File → Open Folder...**, and open your `workspace` folder: the folder
+   itself, not the one that holds it. If VS Code asks whether you trust the authors of the files in
+   this folder, say that you do. It's the team's repo, which you cloned in Part 1.
+3. A message in the bottom-right corner says
+   `Folder contains a Dev Container configuration file.` Click **Reopen in Container**.
 
-   On macOS or Linux:
+   ![VS Code on the workspace folder, before reopening it in the container](../assets/img/vscode-reopen-in-container.png)
+   *The `workspace` folder open in VS Code on the laptop. The Explorer lists its folders, and Dev
+   Containers offers to reopen it in a container.*
 
-   ```bash
-   ./scripts/start_vnc.sh
-   ```
+   If the message has gone, open the Command Palette (**Ctrl+Shift+P**, or **Cmd+Shift+P** on a
+   Mac), type `Reopen in Container` and choose **Dev Containers: Reopen in Container**.
 
-   On Windows, run it from Windows Terminal or PowerShell:
+4. Wait while VS Code sets up the container. The first time, Docker downloads the workbench image,
+   about 3.8 GB (3.6 GB on an Apple silicon Mac), which is the long wait in this lab. To watch its
+   progress, click **show log** in the message in the bottom-right corner. VS Code then installs
+   its extensions in the container, and a terminal panel shows the workspace's start-up script,
+   which ends with `Done. Press any key to close the terminal.` Press a key to close it.
 
-   ```bat
-   scripts\start_vnc.bat
-   ```
+You should see the window reopened inside the container. Its bottom-left corner says
+**Dev Container: UofT ASIC Workbench**, and the status bar says **ASIC (Container): sky130A**, which
+comes from the UofT ASIC Workbench extension that VS Code installed in the container. The
+Explorer's heading starts with `designs` instead of `workspace`, because the folder is
+`/foss/designs` in the container.
 
-   You can also double-click `scripts/start_vnc.bat` in File Explorer, but the window may close
-   when the script ends, before you can read what it printed.
+![VS Code running inside the workbench container](../assets/img/vscode-in-container.png)
+*The same folder, reopened in the container. The bottom-left corner names the Dev Container.*
 
-2. Wait for the script to finish. The first run downloads `hpretl/iic-osic-tools:2026.08` and can
-   take several minutes.
+If VS Code reports an error that mentions Docker, see
+[Reopen in Container fails with a Docker error](../reference/troubleshooting.md#reopen-in-container-fails-with-a-docker-error).
 
-You should see the script end with a block that starts `=== Open in your browser ===`, followed by
-the desktop's address and password.
+## Part 3: Open the EDA desktop
 
-If the script fails because port 80 is in use, start it on another port (on macOS or Linux,
-`HOST_PORT=8080 ./scripts/start_vnc.sh`) and use `http://localhost:8080/` in Part 3. Other
-failures are in [Troubleshooting](../reference/troubleshooting.md).
+1. Open the Command Palette, type `EDA Desktop`, and choose **UofT ASIC: Open EDA Desktop**.
 
-## Part 3: Open the desktop
+You should see a tab named **EDA Desktop** with a Linux desktop in it: the UofT ASIC wallpaper and
+a column of icons down the left, including **Terminal**, **XSchem** and **Magic**. The toolbar
+above it says **Connected**.
 
-1. In your browser, go to <http://localhost/>, or `http://localhost:<HOST_PORT>/` if you set a
-   port in Part 2.
-
-   ![The noVNC password prompt](../assets/img/novnc-password-prompt.png)
-   *The address bar shows plain `localhost`, which means the default port, 80. With
-   `HOST_PORT=8080` it would show `localhost:8080`.*
-
-2. Enter the password the script printed: `abc123`, unless you changed it with `VNC_PW`
-   ([Settings you can change](../guide/launch-novnc.md#settings-you-can-change)).
-
-You should see a Linux desktop with a column of icons down the left, including **Terminal**,
-**XSchem** and **Magic**.
-
-![The workbench desktop, loaded](../assets/img/novnc-desktop.png)
-*The desktop, running inside the browser tab. `Connected to ...` in the top bar means the VNC
-session is live. Every later course that uses the tools runs on this machine.*
-
-If the page is blank or won't load, wait 30–60 s and reload. If it's still blank, see
-[Troubleshooting](../reference/troubleshooting.md#container-starts-but-the-browser-page-is-blank).
+![The EDA Desktop tab in VS Code](../assets/img/vscode-eda-desktop.png)
+*The container's Linux desktop in a VS Code tab. XSchem, KLayout, Magic and the other tools with
+windows open here, in every later course that uses them.*
 
 ## Part 4: Run the smoke test
 
-Every command in this part runs in a terminal inside the noVNC desktop, not on your laptop.
+Every command in this part runs in a VS Code terminal, which is a Linux shell inside the container.
 Inside the container, your `workspace` folder is `/foss/designs`.
 
-1. Open **Terminal** from the icons on the left of the desktop. To paste commands from this page
-   into it, you'll use the noVNC clipboard panel. Click the small tab with an arrow, halfway down
-   the left edge of the noVNC page, to open the sidebar, then click the clipboard icon. The panel
-   stays open when you click back in the desktop.
+1. Choose **Terminal → New Terminal**. A terminal opens in a panel at the bottom of the window. To
+   paste a command from this page into it, copy the command, click in the terminal, and press
+   **Ctrl+Shift+V** (**Cmd+V** on a Mac). You can also type the commands.
 
-   For each command, copy it, click in the panel's box, and press Ctrl+A, then Ctrl+V (Cmd+A, then
-   Cmd+V on a Mac), so the command replaces whatever the box already held. Then click in the
-   terminal and press **Ctrl+Shift+V** (Control, not Command, on a Mac). Plain **Ctrl+V** doesn't
-   paste in the terminal. You can also type the commands.
-
-   If your desktop is in the TigerVNC viewer instead of a browser tab, copy the command, click in
-   the terminal, and press **Ctrl+Shift+V** (Control, not Command, on a Mac).
-   [Copy and paste](../reference/apple-container.md#copy-and-paste) on the Apple silicon page has
-   the key that pastes in gedit and what selecting text does.
-
-2. Load the workspace environment:
-
-   ```bash
-   . /foss/designs/common/.designinit
-   ```
-
-   `.designinit` points the tools at the SKY130 PDK and defines the `mod` command you'll use in
-   steps 4 and 5. The `.` and the space after it are part of the command, because the `.` is
-   what loads the file into this terminal.
-
-   You should see:
+   You should see these two lines above the prompt:
 
    ```text
    ASIC-EDU: PDK=sky130A  PDK_ROOT=/foss/pdks  designs=/foss/designs
              run 'mod' to list course modules, or 'mod <name>' to enter one.
    ```
 
-   A new terminal on the desktop loads this file by itself, so you may already have seen these
-   two lines when the terminal opened. Running it again does no harm, and it's also the fix if a
-   terminal ever says `bash: mod: command not found`.
+   They mean the terminal has loaded the workspace environment, `/foss/designs/common/.designinit`,
+   which points the tools at the SKY130 PDK and defines the `mod` command you'll use in steps 3
+   and 4. Every new terminal loads it by itself.
 
-3. Run the smoke test:
+2. Run the smoke test:
 
    ```bash
    /foss/designs/scripts/smoke_test.sh
    ```
 
-   You should see the same two `ASIC-EDU` lines, then:
+   You should see the two `ASIC-EDU` lines again, then:
 
    ```text
    === ASIC-EDU workspace smoke test ===
@@ -161,8 +140,15 @@ Inside the container, your `workspace` folder is `/foss/designs`.
    OK  magic
    OK  netgen
    OK  yosys
+   OK  klayout
    OK  PDK sky130A at /foss/pdks/sky130A
        ngspice-47
+   --- KLayout ---
+   OK  KLayout technology sky130A
+   OK  KLayout library sky130_magic (klayout-magic-pcells v0.6.4)
+   OK  KLayout Magic menu (8 entries)
+   OK  Magic built a sky130_fd_pr__nfet_01v8 for KLayout
+   OK  klayout-magic-pcells doctor
    --- module helpers ---
    OK  mod function loaded
    OK  add_module.sh present
@@ -171,11 +157,17 @@ Inside the container, your `workspace` folder is `/foss/designs`.
    === All checks passed ===
    ```
 
-   The indented `ngspice-47` line is the ngspice version. If any line says `FAIL` or `WARN`, see
+   The KLayout checks take several seconds. The indented `ngspice-47` line is the ngspice
+   version, and the plugin's version in parentheses may be newer than `v0.6.4`.
+
+   If any line says `FAIL` or `WARN`, see
    [Smoke test: tool or helper not found](../reference/troubleshooting.md#smoke-test-tool-or-helper-not-found)
    or [Smoke test: PDK is not sky130A](../reference/troubleshooting.md#smoke-test-pdk-is-not-sky130a).
 
-4. List the course modules:
+   ![The smoke test in a VS Code terminal](../assets/img/vscode-smoke-test.png)
+   *The smoke test's last lines in a VS Code terminal, with the panel maximized.*
+
+3. List the course modules:
 
    ```bash
    mod
@@ -183,7 +175,7 @@ Inside the container, your `workspace` folder is `/foss/designs`.
 
    You should see `Available modules:` and, under it, `ic101_setup`.
 
-5. Go to IC101's scratch folder:
+4. Go to IC101's scratch folder:
 
    ```bash
    mod ic101_setup
@@ -191,13 +183,16 @@ Inside the container, your `workspace` folder is `/foss/designs`.
 
    You should see `cwd: /foss/designs/modules/ic101_setup`.
 
-## Part 5: Restart the container
+If a terminal ever says `bash: mod: command not found`, load the environment by hand with
+`. /foss/designs/common/.designinit`. The `.` and the space after it are part of the command.
 
-Step 3 below is how you stop the workbench, and steps 4 and 5 are how you start it again at the
-beginning of every later session. Before you restart it, you'll save two test files and predict
-which of them the restart keeps.
+## Part 5: Close, reopen and rebuild the container
 
-1. In the desktop terminal, save one file in your workspace and one in the container's `/tmp`
+Steps 3 and 4 are how you stop the workbench and start it again in every later session. Step 6 is
+how you replace the container with a new one. Before you do either, you'll save two test files and
+predict which of them each step keeps.
+
+1. In the VS Code terminal, save one file in your workspace and one in the container's `/tmp`
    folder:
 
    ```bash
@@ -205,111 +200,100 @@ which of them the restart keeps.
    echo "saved in the container" > /tmp/restart-test.txt
    ```
 
-2. Write down which of the two files you expect to find after you remove the container and start
-   a new one.
-3. In a terminal on your laptop (not the desktop), stop and remove the container. The launch
-   script named it `asic-edu-osic`:
+2. Write down which of the two files you expect to find after you close VS Code and open it
+   again, and which after you rebuild the container.
+3. Close VS Code: **File → Exit**, or **Code → Quit Visual Studio Code** on a Mac. Dev Containers
+   stops the container when VS Code closes.
+4. Open VS Code again. If it doesn't open the container window by itself, choose
+   **File → Open Recent** and pick the entry with `Dev Container` in its name.
+5. Open a new terminal (**Terminal → New Terminal**) and look for both files:
 
    ```bash
-   docker rm -f asic-edu-osic
+   cat /foss/designs/modules/ic101_setup/restart-test.txt /tmp/restart-test.txt
    ```
 
-   It prints the name, `asic-edu-osic`, when the container is gone.
-4. From inside your `workspace` folder, start the container again as in Part 2:
-   `./scripts/start_vnc.sh` on macOS or Linux, `scripts\start_vnc.bat` on Windows. This time the
-   image is already on your computer, so there's nothing to download.
-5. Reload <http://localhost/> (or your `HOST_PORT` address), enter the password, and open
-   **Terminal** from the icons on the left. If the page is blank, wait 30–60 s and reload, as in
-   Part 3.
-6. Look for both files:
-
-   ```bash
-   cat /foss/designs/modules/ic101_setup/restart-test.txt
-   cat /tmp/restart-test.txt
-   ```
-
-7. Run the smoke test again:
+6. Open the Command Palette and run **Dev Containers: Rebuild Container**. VS Code removes the
+   container, creates a new one from the image and reconnects, which takes less than a minute
+   because the image is already on your computer.
+7. Open a new terminal and run the same `cat` command again.
+8. Run the smoke test again:
 
    ```bash
    /foss/designs/scripts/smoke_test.sh
    ```
 
-In step 6 you should see the workspace file's text, then an error for the `/tmp` file:
+In step 5 you should see both files' text:
+
+```text
+saved in the workspace
+saved in the container
+```
+
+In step 7 you should see the workspace file's text, then an error for the `/tmp` file:
 
 ```text
 saved in the workspace
 cat: /tmp/restart-test.txt: No such file or directory
 ```
 
-In step 7, the smoke test should end with `=== All checks passed ===`, as in Part 4. Compare the
-`cat` output with what you wrote down in step 2.
+In step 8, the smoke test should end with `=== All checks passed ===`, as in Part 4. Compare both
+`cat` outputs with what you wrote down in step 2.
 
 <details>
 <summary>Answer</summary>
 
 `/foss/designs` is your `workspace` folder on your laptop, mounted into the container, so the
-first file is on your own disk and survives. `/tmp` exists only inside the container, and
-`docker rm -f` deleted the container with everything in it.
+first file is on your own disk and survives both steps. `/tmp` exists only inside the container.
+Closing VS Code only stopped the container, and reopening started the same one again, so the
+`/tmp` file was still there in step 5. Rebuilding removed that container, with everything in it,
+and created a new one.
 
 </details>
 
-Keep your course work under `/foss/designs`. Even if you skip step 3, `start_vnc` removes any old
-`asic-edu-osic` container before it starts a new one, so every launch gives you a fresh container
-and anything you saved outside `/foss/designs` is lost. Leave `restart-test.txt` where it is, since
-`ic101_setup` is IC101's scratch folder and you'll edit the file in Part 6.
+Keep your course work under `/foss/designs`: anything you save elsewhere is lost the next time the
+container is rebuilt. Leave `restart-test.txt` where it is, since `ic101_setup` is IC101's scratch
+folder and you'll edit the file in Part 6.
 
-## Part 6: Edit a file from your laptop
+## Part 6: Edit a file in VS Code and read it on the desktop
 
-Because `/foss/designs` is your `workspace` folder
-([Your files on your laptop and in the desktop](../guide/launch-novnc.md#your-files-on-your-laptop-and-in-the-desktop)),
-you can edit course files in an editor on your laptop and keep the desktop open for its terminal
-and GUI tools. In this part you'll open `workspace` in VS Code, edit `restart-test.txt` there, and
-read the change in the desktop. If you'd rather use another editor on your laptop, open the same
-file in it and save it.
+Files you edit in VS Code are the same files the tools on the desktop open. In this part you'll
+change `restart-test.txt` in VS Code and read it from a terminal on the desktop.
 
-1. In the laptop terminal you used in Part 5, which is still in `workspace`, run:
-
-   ```bash
-   pwd
-   ```
-
-   It prints the full path of your `workspace` folder on your laptop, which is the folder you'll
-   open in VS Code in step 3.
-
-2. If you don't have VS Code, install it from [code.visualstudio.com](https://code.visualstudio.com/).
-3. In VS Code, choose **File → Open Folder...** and open your `workspace` folder. If VS Code asks
-   whether you trust the folder, choose to trust it: it's the team's `workspace` repo that you
-   cloned. If VS Code offers to reopen the folder in a container, dismiss the offer; the courses
-   use the desktop that `start_vnc` starts.
-4. In the Explorer on the left of VS Code, open `modules`, then `ic101_setup`, and click
-   `restart-test.txt`. It holds the line you saved from the desktop in Part 5,
-   `saved in the workspace`.
-5. Click on the empty second line, type `edited on my laptop`, and press Enter. Then press
-   **Ctrl+S** (**Cmd+S** on macOS) to save. VS Code doesn't save a file until you do this, unless
-   you've turned on **File → Auto Save**.
-6. In the desktop terminal, run:
+1. In the Explorer on the left, open `modules`, then `ic101_setup`, and click `restart-test.txt`.
+   It holds the line you saved in Part 5, `saved in the workspace`.
+2. Click on the empty second line, type `edited in VS Code`, and press Enter. VS Code saves the
+   file by itself about a second later, because the workspace turns on its Auto Save.
+3. From the Command Palette, run **UofT ASIC: Open EDA Desktop** again. The tab opens beside the
+   file.
+4. On the desktop, double-click **Terminal**.
+5. Copy this command, click in the desktop terminal, and press **Ctrl+Shift+V** to paste it
+   (Control, not Command, on a Mac). Then press Enter.
 
    ```bash
    cat /foss/designs/modules/ic101_setup/restart-test.txt
    ```
 
+   Plain Ctrl+V doesn't paste in a terminal.
+
 You should see both lines:
 
 ```text
 saved in the workspace
-edited on my laptop
+edited in VS Code
 ```
 
-If the second line is missing, go back to VS Code, press Ctrl+S, and run `cat` again.
+![A file edited in VS Code, read in a terminal on the EDA Desktop](../assets/img/vscode-edit-and-desktop.png)
+*The file in VS Code on the left, and the desktop terminal that printed it on the right.*
 
-As you work through later courses, keep VS Code and the browser tab with the desktop open side by
-side: edit and save files in VS Code, then run them and use the GUI tools in the desktop.
+Copying works the other way too: select text in the desktop terminal and press **Ctrl+Shift+C**,
+and the text goes to your laptop's clipboard. The tab then says
+`Copied from EDA desktop to laptop clipboard`.
 
 ## Finishing
 
-You're done when, after the restart in Part 5, the smoke test ends with
-`=== All checks passed ===` in a desktop terminal, and `cat` in the desktop shows the line you
-added to `restart-test.txt` from your laptop in Part 6.
+You're done when, after the rebuild in Part 5, the smoke test ends with
+`=== All checks passed ===`, and `cat` in the desktop terminal shows the line you added to
+`restart-test.txt` in VS Code in Part 6.
 
 ### Submit
 

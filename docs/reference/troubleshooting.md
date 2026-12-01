@@ -37,7 +37,7 @@ Windows, or `docker` group membership on Linux.
 - Wait until Docker Desktop shows **Engine running** before you run any `docker` command. It can
   take a minute to get there after you open it.
 - On Windows, make sure WSL2 is installed and selected as Docker's backend. See
-  [What Docker needs](../guide/install-docker.md#windows-wsl2-and-virtualization).
+  [What Docker and VS Code need](../guide/install-docker.md#windows-wsl2-and-virtualization).
 - On Linux, check that your user is in the `docker` group: run `groups` and look for `docker` in
   the output. If you've only just added yourself to the group, log out and back in so that it
   takes effect.
@@ -60,59 +60,57 @@ sudo usermod -aG docker $USER
 Then log out and log back in (group changes don't apply to a terminal that's already open), and
 run the command again.
 
-## Port 80 already in use
+## VS Code doesn't offer Reopen in Container
 
-**Symptom:** `start_vnc` fails, or the browser won't load `http://localhost/`, because another
-program on your computer is already using port 80.
+**Symptom:** You opened your `workspace` folder in VS Code, but no message offers
+**Reopen in Container**.
 
-**Cause:** Only one program can listen on a port at a time, and something else, often another
-web server running on your computer, started listening on port 80 first.
-
-**Fix:** Start the workbench on a different host port instead:
-
-```bash
-HOST_PORT=8080 ./scripts/start_vnc.sh
-```
-
-Then open `http://localhost:8080/`.
-
-## Container starts but the browser page is blank
-
-**Symptom:** `start_vnc` finishes without errors, but `http://localhost/` shows a blank page or
-won't connect.
-
-**Cause:** The script exits before the desktop inside the container has finished starting, so for
-a short while there's nothing for the browser to show.
+**Cause:** The message appears when VS Code opens a folder that has
+`.devcontainer/devcontainer.json` at its top, and only if the Dev Containers extension is
+installed. Either the message was closed or hidden, Dev Containers isn't installed, or VS Code
+opened a different folder, such as the one that holds `workspace`. After a click on
+**Don't Show Again...**, the message stays hidden, but the Command Palette still works.
 
 **Fix:**
 
-- Wait about 30–60 s after the first pull or start for the services to come up, then reload the
-  page.
-- Run `docker ps` and check that it lists a container named `asic-edu-osic`.
-- Read that container's logs with `docker logs asic-edu-osic`.
-- Check that the address uses the port you actually set: `80` by default, or your `HOST_PORT` if
-  you set one.
+- Open the Command Palette (Ctrl+Shift+P, or Cmd+Shift+P on a Mac), type `Reopen in Container`
+  and choose **Dev Containers: Reopen in Container**.
+- If the Command Palette doesn't offer it, check that the Explorer on the left lists
+  `.devcontainer`, `common`, `modules` and `scripts` at its top level. If it doesn't, choose
+  **File → Open Folder...** and open the `workspace` folder itself.
+- If it still isn't offered, install Dev Containers, as in
+  [Lab 02, Part 3](../labs/lab-02-install-docker-overview.md#part-3-install-vs-code-and-dev-containers).
+
+## Reopen in Container fails with a Docker error
+
+**Symptom:** After you click **Reopen in Container**, VS Code shows an error that mentions Docker,
+such as `Docker returned an error. Make sure the Docker daemon is running.`, with **Show Log** and
+**Cancel** buttons.
+
+**Cause:** VS Code can't reach Docker, usually because Docker Desktop isn't running yet.
+
+**Fix:** Click **Cancel**. Start Docker Desktop and wait until it shows **Engine running**, then
+check Docker on its own with `docker run --rm hello-world` in a terminal on your laptop. If that
+fails, see [Docker won't start or hello-world fails](#docker-wont-start-or-hello-world-fails).
+When it works, run **Dev Containers: Reopen in Container** from VS Code's Command Palette.
 
 ## .designinit: No such file or directory
 
 **Symptom:** Loading the environment with `. /foss/designs/common/.designinit` prints
 `bash: /foss/designs/common/.designinit: No such file or directory`.
 
-**Cause:** Your `workspace` folder isn't mounted at `/foss/designs`, so the container has only an
-empty folder there. That happens when the container wasn't started with `start_vnc` from your
-`workspace` clone: for example, when someone started it with a plain `docker run` of the
-`hpretl/iic-osic-tools` image.
+**Cause:** The terminal isn't in the workbench container with your `workspace` mounted at
+`/foss/designs`. A terminal you opened in VS Code before you reopened the folder in its container
+runs on your laptop, where there's no `/foss/designs`.
 
 **Fix:**
 
-1. In the desktop terminal, run `ls /foss/designs/`. If the workspace is mounted, the list
-   includes `common`, `modules` and `scripts`, among others. If it lists nothing, the workspace
-   isn't mounted.
-2. If you haven't cloned the `workspace` repo yet, do
-   [Lab 03](../labs/lab-03-launch-the-workbench-overview.md) from the start. If you have, start the
-   workbench again from your clone, as in
-   [Lab 03, Part 2](../labs/lab-03-launch-the-workbench-overview.md#part-2-start-the-container):
-   `./scripts/start_vnc.sh` on macOS or Linux, `scripts\start_vnc.bat` on Windows.
+1. Look at the bottom-left corner of the VS Code window. In the workbench it says
+   **Dev Container: UofT ASIC Workbench**. If it doesn't, reopen the folder in its container as in
+   [Lab 03, Part 2](../labs/lab-03-launch-the-workbench-overview.md#part-2-open-the-workspace-in-its-dev-container),
+   then open a new terminal with **Terminal → New Terminal**.
+2. In that terminal, run `ls /foss/designs/`. The list includes `common`, `modules` and `scripts`,
+   among others.
 
 ## mod: command not found
 
@@ -154,8 +152,9 @@ terminal, so the container is probably not running the image the scripts expect.
 Then check that the workspace is mounted (`ls /foss/designs/scripts` should list files) and run
 `/foss/designs/scripts/smoke_test.sh` again. If that folder is empty or missing, see
 [.designinit: No such file or directory](../reference/troubleshooting.md#designinit-no-such-file-or-directory).
-If tools are still missing after that, your image may not be the one the scripts expect, so
-re-pull the tag they use (`DOCKER_TAG`, which defaults to `2026.08`).
+If tools are still missing after that, the container may not be running the image the workspace
+expects. Run **Dev Containers: Rebuild Container** from the Command Palette, which starts a new
+container from the image named in `.devcontainer/devcontainer.json`, and run the smoke test again.
 
 ## Smoke test: PDK is not sky130A
 
@@ -220,21 +219,19 @@ isn't published yet.
   there means the repo isn't published yet. Whether or not you see a 404, ask on the
   [team Discord](https://discord.gg/hrJnP5UsGz), because only the course team can fix it.
 
-## Copy and paste into noVNC
+## Pasting into the EDA Desktop
 
-**Symptom:** Text you copied on your laptop doesn't paste into the noVNC desktop.
+**Symptom:** Text you copied on your laptop doesn't paste into a terminal on the EDA Desktop.
 
-**Cause:** The desktop has its own clipboard, and noVNC can't read your laptop's. It passes your
-text to the desktop only through the clipboard panel in its sidebar, so a paste key pressed in the
-desktop pastes whatever was last copied or selected there.
+**Cause:** Terminals on the desktop paste with **Ctrl+Shift+V**. Plain Ctrl+V doesn't paste in
+them.
 
-**Fix:** Open the sidebar with the small tab halfway down the left edge of the noVNC page, click
-the clipboard icon, and click in the box that opens. Press Ctrl+A, then Ctrl+V (Cmd+A, then Cmd+V
-on a Mac), so your text replaces anything left in the box. Click back in the desktop, then press
-**Ctrl+Shift+V** in a terminal, or **Ctrl+V** in gedit. On a Mac, use the Control key for these
-two, not Command.
-[The desktop in your browser](../guide/launch-novnc.md#the-desktop-in-your-browser) also covers
-copying text from the desktop to your laptop.
+**Fix:** Click in the desktop terminal and press **Ctrl+Shift+V**, with the Control key on a Mac
+too. [Copy and paste](../guide/workbench.md#copy-and-paste) has the details, including how to copy
+from the desktop to your laptop.
+
+If you use the workbench in a browser instead of VS Code, its problems are on
+[The workbench in a browser](browser-desktop.md#common-problems).
 
 ## Still stuck
 
