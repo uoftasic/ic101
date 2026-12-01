@@ -83,5 +83,5 @@ rather than `command not found`.
 Nothing to submit.
 
 Next on the Course path: read [Why a containerized toolchain](../guide/why-containers.md) and
-[What Docker needs](../guide/install-docker.md), then do
-[Lab 02: Install Docker](../labs/lab-02-install-docker-overview.md).
+[What Docker and VS Code need](../guide/install-docker.md), then do
+[Lab 02: Install Docker and VS Code](../labs/lab-02-install-docker-overview.md).
