@@ -76,7 +76,7 @@ so run `cd workspace` and use that clone.
    Mac), type `Reopen in Container` and choose **Dev Containers: Reopen in Container**.
 
 4. Wait while VS Code sets up the container. The first time, Docker downloads the workbench image,
-   about 3.8 GB (3.6 GB on an Apple silicon Mac), which is the long wait in this lab. To watch its
+   about 4.2 GB (4.1 GB on an Apple silicon Mac), which is the long wait in this lab. To watch its
    progress, click **show log** in the message in the bottom-right corner. VS Code then installs
    its extensions in the container, and a terminal panel shows the workspace's start-up script,
    which ends with `Done. Press any key to close the terminal.` Press a key to close it.

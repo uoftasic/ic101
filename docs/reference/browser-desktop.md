@@ -17,7 +17,7 @@ desktop's terminal, its text editor and its tools, and in any editor on your lap
 `scripts/start_vnc.sh` (macOS and Linux) and `scripts/start_vnc.bat` (Windows) in your `workspace`
 do the same three things:
 
-1. Pull the image `hpretl/iic-osic-tools:2026.08`. The first run downloads several GB, which can
+1. Pull the image `hpretl/iic-osic-tools:2026.11`. The first run downloads several GB, which can
    take several minutes, and later runs reuse the copy already on your computer. If you've opened
    the workspace in VS Code before, Docker already has almost all of it, because the Dev
    Container's image is this one with one small layer added.
@@ -100,7 +100,7 @@ on your laptop is already using port 80.
 | `HOST_PORT` | `80` | The port on your laptop. With `HOST_PORT=8080` the desktop is at `http://localhost:8080/`. Use it when something else is already using port 80. |
 | `VNC_PW` | `abc123` | The desktop password |
 | `VNC_RESOLUTION` | `1280x800` | The desktop size, for example `1920x1080` |
-| `DOCKER_TAG` | `2026.08` | Which image tag to pull |
+| `DOCKER_TAG` | `2026.11` | Which image tag to pull |
 
 On macOS and Linux you set them by putting them in front of the command, for example
 `VNC_PW='your-password' HOST_PORT=8080 ./scripts/start_vnc.sh`.
