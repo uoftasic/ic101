@@ -50,7 +50,7 @@ container, and you don't install them on your laptop.
 
 **Pulling** an image means downloading it. The first time you open the workspace in its container
 in Lab 03, Docker pulls `hpretl/iic-osic-tools-devcontainer:<tag>`, where the tag is currently
-`2026.08`. The download is about 3.8 GB (3.6 GB on an Apple silicon Mac), and the image takes about
+`2026.11`. The download is about 4.2 GB (4.1 GB on an Apple silicon Mac), and the image takes about
 12 GB on disk once it's unpacked, so use a stable network connection and expect it to take
 several minutes or more. Later starts reuse the copy on your computer. The
 [IIC-OSIC-TOOLS releases](https://github.com/iic-jku/IIC-OSIC-TOOLS/releases) page lists the tags.

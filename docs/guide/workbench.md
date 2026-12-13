@@ -35,8 +35,8 @@ When you open your `workspace` folder in VS Code, Dev Containers finds
 `.devcontainer/devcontainer.json` and offers to reopen the folder in a container. When you click
 **Reopen in Container**, it:
 
-1. Pulls the image, `hpretl/iic-osic-tools-devcontainer:2026.08`, if it isn't on your computer
-   yet. The download is about 3.8 GB (3.6 GB on an Apple silicon Mac), and the image takes about
+1. Pulls the image, `hpretl/iic-osic-tools-devcontainer:2026.11`, if it isn't on your computer
+   yet. The download is about 4.2 GB (4.1 GB on an Apple silicon Mac), and the image takes about
    12 GB on disk.
 2. Creates the container, with your `workspace` folder mounted at `/foss/designs`, and starts the
    Linux desktop in it.
